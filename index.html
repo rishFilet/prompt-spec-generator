@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>App Prompt Builder</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f0;
+    --surface: #ffffff;
+    --border: #ddd9d0;
+    --border-focus: #aaa49a;
+    --text: #1a1916;
+    --muted: #8a867e;
+    --accent: #d97706;
+    --accent-hover: #b45309;
+    --radius: 8px;
+    --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  header {
+    margin-bottom: 40px;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+  }
+
+  .section {
+    margin-bottom: 32px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: #3a3832;
+    margin-bottom: 7px;
+  }
+
+  label span.hint {
+    color: var(--muted);
+    font-weight: 400;
+    font-size: 12px;
+    margin-left: 6px;
+  }
+
+  input[type="text"],
+  textarea,
+  select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 14px;
+    padding: 10px 13px;
+    outline: none;
+    transition: border-color 0.15s;
+    resize: vertical;
+  }
+
+  input[type="text"]:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--border-focus);
+  }
+
+  input[type="text"]::placeholder,
+  textarea::placeholder {
+    color: #bbb8b0;
+  }
+
+  textarea {
+    min-height: 90px;
+  }
+
+  select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+
+  select option {
+    background: #ffffff;
+  }
+
+  /* Divider */
+  hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 32px 0;
+  }
+
+  /* Photo upload */
+  .upload-zone {
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    text-align: center;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+    position: relative;
+  }
+
+  .upload-zone:hover,
+  .upload-zone.dragover {
+    border-color: var(--border-focus);
+    background: #eeece7;
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upload-zone p {
+    font-size: 13px;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .upload-zone p strong {
+    color: #3a3832;
+  }
+
+  /* Photo grid */
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+
+  .photo-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .photo-card img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    display: block;
+  }
+
+  .photo-card-body {
+    padding: 10px;
+  }
+
+  .photo-card-body input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    color: var(--text);
+    font-size: 12px;
+    padding: 7px 9px;
+    outline: none;
+    font-family: var(--font);
+    transition: border-color 0.15s;
+  }
+
+  .photo-card-body input:focus {
+    border-color: var(--border-focus);
+  }
+
+  .photo-card-body input::placeholder {
+    color: #bbb8b0;
+  }
+
+  .remove-btn {
+    display: block;
+    margin-top: 7px;
+    background: none;
+    border: none;
+    color: #aaa49a;
+    font-size: 11px;
+    cursor: pointer;
+    padding: 0;
+    font-family: var(--font);
+    transition: color 0.15s;
+  }
+
+  .remove-btn:hover { color: #e55; }
+
+  /* Output area */
+  .output-section {
+    display: none;
+    margin-top: 32px;
+  }
+
+  .output-section.visible { display: block; }
+
+  .output-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .output-header h2 {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: var(--font);
+    cursor: pointer;
+    border: none;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    width: 100%;
+    justify-content: center;
+    padding: 12px;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+
+  .btn-primary:hover { background: var(--accent-hover); }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { background: #edecea; }
+
+  .btn-copy {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-copy.copied {
+    border-color: #22c55e;
+    color: #22c55e;
+  }
+
+  pre.output-preview {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    font-size: 12px;
+    font-family: 'Menlo', 'Monaco', 'Courier New', monospace;
+    color: #4a4742;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 380px;
+    white-space: pre-wrap;
+    word-break: break-word;
+    line-height: 1.65;
+  }
+
+  .char-count {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    text-align: right;
+  }
+
+  .actions-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+
+  .actions-bar .btn { flex: 1; justify-content: center; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>App Prompt Builder</h1>
+    <p>Fill in the fields below to generate a structured prompt for Claude to plan your build.</p>
+  </header>
+
+  <form id="specForm">
+
+    <div class="section">
+      <div class="section-label">Basics</div>
+
+      <div class="field">
+        <label for="appName">App name</label>
+        <input type="text" id="appName" placeholder="e.g. TaskFlow, Budgetly, HireMe">
+      </div>
+
+      <div class="field">
+        <label for="appType">Platform</label>
+        <select id="appType">
+          <option value="Web app">Web app</option>
+          <option value="Mobile app (iOS + Android)">Mobile app (iOS + Android)</option>
+          <option value="iOS app">iOS app</option>
+          <option value="Android app">Android app</option>
+          <option value="Web + Mobile">Web + Mobile</option>
+          <option value="Desktop app">Desktop app</option>
+          <option value="Browser extension">Browser extension</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="problem">Problem it solves <span class="hint">required</span></label>
+        <textarea id="problem" placeholder="What pain point does this address? Be specific about the frustration."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="users">Target users <span class="hint">required</span></label>
+        <input type="text" id="users" placeholder="e.g. Freelance designers, small restaurant owners, solo founders">
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="section">
+      <div class="section-label">Features & Functionality</div>
+
+      <div class="field">
+        <label for="coreFeatures">Core features <span class="hint">one per line</span></label>
+        <textarea id="coreFeatures" style="min-height:120px" placeholder="User auth&#10;Dashboard with stats&#10;Drag-and-drop task board&#10;Email notifications"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="userFlow">Key user flow <span class="hint">optional</span></label>
+        <textarea id="userFlow" placeholder="Walk through the main thing a user does from start to finish..."></textarea>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="section">
+      <div class="section-label">Technical Preferences</div>
+
+      <div class="field">
+        <label for="stack">Stack preferences <span class="hint">optional — leave blank to let Claude decide</span></label>
+        <input type="text" id="stack" placeholder="e.g. Next.js + Supabase, React Native + Firebase, plain HTML/JS">
+      </div>
+
+      <div class="field">
+        <label for="constraints">Constraints or requirements <span class="hint">optional</span></label>
+        <textarea id="constraints" placeholder="e.g. Must work offline, HIPAA compliant, under $20/mo infra cost, no vendor lock-in"></textarea>
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="section">
+      <div class="section-label">Design & Feel</div>
+
+      <div class="field">
+        <label for="designVibe">Design vibe <span class="hint">optional</span></label>
+        <textarea id="designVibe" placeholder="e.g. Minimal and dark like Linear, warm and approachable like Notion, bold and colorful like Duolingo"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="references">Reference apps <span class="hint">optional</span></label>
+        <input type="text" id="references" placeholder="e.g. Inspired by Superhuman, similar UX to Arc browser, like Notion but simpler">
+      </div>
+    </div>
+
+    <hr>
+
+    <div class="section">
+      <div class="section-label">Visual References</div>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Upload screenshots, sketches, or inspiration. Add a caption to each so Claude understands what it's looking at.</p>
+
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="photoInput" accept="image/*" multiple>
+        <p><strong>Click to upload</strong> or drag &amp; drop</p>
+        <p style="margin-top:4px; font-size:12px;">PNG, JPG, GIF, WebP</p>
+      </div>
+
+      <div class="photo-grid" id="photoGrid"></div>
+    </div>
+
+    <button type="button" class="btn btn-primary" onclick="generatePrompt()">
+      Generate Prompt →
+    </button>
+
+  </form>
+
+  <div class="output-section" id="outputSection">
+    <hr style="margin-bottom:28px;">
+    <div class="output-header">
+      <h2>Generated Prompt</h2>
+    </div>
+    <pre class="output-preview" id="outputPreview"></pre>
+    <div class="char-count" id="charCount"></div>
+    <div class="actions-bar">
+      <button class="btn btn-copy" id="copyBtn" onclick="copyToClipboard()">
+        Copy to clipboard
+      </button>
+      <button class="btn btn-secondary" onclick="downloadMd()">
+        Download .md
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const photos = []; // { dataUrl, caption }
+
+  // Drag-and-drop
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    handleFiles(e.dataTransfer.files);
+  });
+
+  document.getElementById('photoInput').addEventListener('change', e => {
+    handleFiles(e.target.files);
+    e.target.value = '';
+  });
+
+  function handleFiles(files) {
+    Array.from(files).forEach(file => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const idx = photos.length;
+        photos.push({ dataUrl: ev.target.result, caption: '' });
+        renderPhoto(idx);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderPhoto(idx) {
+    const grid = document.getElementById('photoGrid');
+    const card = document.createElement('div');
+    card.className = 'photo-card';
+    card.id = `photo-card-${idx}`;
+    card.innerHTML = `
+      <img src="${photos[idx].dataUrl}" alt="Reference ${idx + 1}">
+      <div class="photo-card-body">
+        <input type="text" placeholder="Caption — what is this showing?" oninput="photos[${idx}].caption = this.value">
+        <button class="remove-btn" onclick="removePhoto(${idx})">Remove</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  }
+
+  function removePhoto(idx) {
+    photos[idx] = null;
+    const card = document.getElementById(`photo-card-${idx}`);
+    if (card) card.remove();
+  }
+
+  function val(id) {
+    return document.getElementById(id).value.trim();
+  }
+
+  function generatePrompt() {
+    const name = val('appName') || 'Unnamed App';
+    const platform = val('appType');
+    const problem = val('problem');
+    const users = val('users');
+    const features = val('coreFeatures');
+    const flow = val('userFlow');
+    const stack = val('stack');
+    const constraints = val('constraints');
+    const vibe = val('designVibe');
+    const refs = val('references');
+
+    const activePhotos = photos.filter(Boolean);
+
+    let md = `# Build Brief: ${name}\n\n`;
+    md += `> Platform: ${platform}\n\n`;
+
+    if (problem) {
+      md += `## Problem\n${problem}\n\n`;
+    }
+
+    if (users) {
+      md += `## Target Users\n${users}\n\n`;
+    }
+
+    if (features) {
+      const lines = features.split('\n').filter(l => l.trim());
+      md += `## Core Features\n`;
+      lines.forEach(l => { md += `- ${l.trim()}\n`; });
+      md += '\n';
+    }
+
+    if (flow) {
+      md += `## Key User Flow\n${flow}\n\n`;
+    }
+
+    if (stack || constraints) {
+      md += `## Technical Notes\n`;
+      if (stack) md += `- Stack preference: ${stack}\n`;
+      if (constraints) {
+        constraints.split('\n').filter(l => l.trim()).forEach(l => {
+          md += `- ${l.trim()}\n`;
+        });
+      }
+      md += '\n';
+    }
+
+    if (vibe || refs) {
+      md += `## Design Direction\n`;
+      if (vibe) md += `${vibe}\n\n`;
+      if (refs) md += `References: ${refs}\n\n`;
+    }
+
+    if (activePhotos.length > 0) {
+      md += `## Visual References\n\n`;
+      activePhotos.forEach((p, i) => {
+        const caption = p.caption || `Reference image ${i + 1}`;
+        md += `### ${caption}\n\n`;
+        md += `![${caption}](${p.dataUrl})\n\n`;
+      });
+    }
+
+    md += `---\n\nPlease plan out the full build for this app. Start with the architecture, then break down the implementation into phases with specific tasks. Be thorough — this brief is the complete context you have.`;
+
+    document.getElementById('outputPreview').textContent = md;
+
+    // Show char count (rough token estimate)
+    const chars = md.length;
+    const estTokens = Math.round(chars / 4);
+    document.getElementById('charCount').textContent =
+      `~${estTokens.toLocaleString()} tokens · ${chars.toLocaleString()} characters`;
+
+    const section = document.getElementById('outputSection');
+    section.classList.add('visible');
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Reset copy button
+    const btn = document.getElementById('copyBtn');
+    btn.textContent = 'Copy to clipboard';
+    btn.classList.remove('copied');
+
+    window._generatedMd = md;
+  }
+
+  function copyToClipboard() {
+    if (!window._generatedMd) return;
+    navigator.clipboard.writeText(window._generatedMd).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = 'Copied!';
+      btn.classList.add('copied');
+      setTimeout(() => {
+        btn.textContent = 'Copy to clipboard';
+        btn.classList.remove('copied');
+      }, 2500);
+    });
+  }
+
+  function downloadMd() {
+    if (!window._generatedMd) return;
+    const name = val('appName').replace(/\s+/g, '-').toLowerCase() || 'app-brief';
+    const blob = new Blob([window._generatedMd], { type: 'text/markdown' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${name}-prompt.md`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+</script>
+</body>
+</html>
